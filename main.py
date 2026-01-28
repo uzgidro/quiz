@@ -214,6 +214,10 @@ scheduler.add_job(
 )
 
 
+async def health_handler(request: web.Request) -> web.Response:
+    return web.json_response({"status": "ok"})
+
+
 async def on_startup(bot: Bot) -> None:
     # Устанавливаем вебхук
     await bot.set_webhook(config.webhook.url, secret_token=config.webhook.secret)
@@ -233,6 +237,8 @@ def main():
     dp.shutdown.register(on_shutdown)
 
     app = web.Application()
+    app.router.add_get("/health", health_handler)
+
     webhook_requests_handler = SimpleRequestHandler(
         dispatcher=dp,
         bot=bot,
