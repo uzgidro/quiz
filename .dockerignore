@@ -1,0 +1,69 @@
+# VCS
+.git
+.gitignore
+
+# IDE/editors
+.vscode
+.idea
+*.swp
+*.swo
+*~
+
+# Python cache
+__pycache__
+*.pyc
+*.pyo
+*.pyd
+.Python
+
+# Virtual environments
+venv
+.venv
+env
+.env
+
+# Secrets & credentials
+*secret*
+*.key
+*.pem
+credentials.*
+
+# Environment configs
+config/config.yaml
+*.local.*
+
+# Data & logs
+data/
+logs/
+*.log
+*.db
+*.sqlite3
+uploads/
+
+# Tests
+tests/
+*_test.py
+test_*.py
+pytest.ini
+.pytest_cache
+.coverage
+htmlcov/
+
+# Documentation
+docs/
+*.md
+LICENSE
+
+# CI/CD
+.github/
+.gitlab-ci.yml
+Makefile
+Jenkinsfile
+
+# Docker files
+Dockerfile
+docker-compose*.yml
+.dockerignore
+
+# Project specific
+/quiz

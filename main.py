@@ -1,46 +1,41 @@
 import csv
 import json
-import os
 from datetime import datetime
+from pathlib import Path
 
 import aiohttp
 import pytz
 from aiogram import Bot, Dispatcher, types, F, Router
+from aiogram.client.default import DefaultBotProperties
 from aiogram.enums import ParseMode
 from aiogram.filters import Command
 from aiogram.types import InlineKeyboardMarkup, InlineKeyboardButton
 from aiogram.webhook.aiohttp_server import SimpleRequestHandler, setup_application
 from aiohttp import web
 from apscheduler.schedulers.asyncio import AsyncIOScheduler
-from dotenv import load_dotenv
 
-# === Настройки ===
-load_dotenv()
-BOT_TOKEN = os.getenv("BOT_TOKEN")
-ADMIN_ID = int(os.getenv("ADMIN_ID"))
-WEBHOOK_HOST = os.getenv("WEBHOOK_HOST")
-WEBHOOK_PATH = os.getenv("WEBHOOK_PATH")
-WEBHOOK_SECRET = os.getenv("WEBHOOK_SECRET")
-BASE_URL = os.getenv("BASE_URL")
+from config import config
 
-from aiogram.client.default import DefaultBotProperties
-
-bot = Bot(token=BOT_TOKEN, default=DefaultBotProperties(parse_mode=ParseMode.HTML))
+# === Инициализация бота ===
+bot = Bot(token=config.bot.token, default=DefaultBotProperties(parse_mode=ParseMode.HTML))
 dp = Dispatcher()
 router = Router()
 dp.include_router(router)
 
-RESULTS_FILE = "results.csv"
-USER_PROGRESS_FILE = "user_progress.json"
+RESULTS_FILE = Path(config.files.results)
+USER_PROGRESS_FILE = Path(config.files.user_progress)
+
+# === Создаём папку data если не существует ===
+RESULTS_FILE.parent.mkdir(parents=True, exist_ok=True)
 
 # === Проверяем и создаём results.csv ===
-if not os.path.exists(RESULTS_FILE):
+if not RESULTS_FILE.exists():
     with open(RESULTS_FILE, "w", encoding="utf-8", newline="") as f:
         writer = csv.writer(f)
         writer.writerow(["Дата", "User ID", "Имя", "Вопрос", "Ответ", "Результат"])
 
 # === Пользователи и прогресс ===
-if os.path.exists(USER_PROGRESS_FILE):
+if USER_PROGRESS_FILE.exists():
     with open(USER_PROGRESS_FILE, "r", encoding="utf-8") as f:
         user_data = json.load(f)
 else:
@@ -79,16 +74,16 @@ async def help_cmd(message: types.Message):
 
 @router.message(Command("exportfile"))
 async def export_results(message: types.Message):
-    if message.from_user.id != ADMIN_ID:
+    if message.from_user.id != config.bot.admin_id:
         await message.answer("⛔ У вас нет доступа к этой команде.")
         return
-    await message.answer_document(types.FSInputFile(RESULTS_FILE))
+    await message.answer_document(types.FSInputFile(str(RESULTS_FILE)))
 
 
 # === Команда /test (только для админа) ===
 @router.message(Command("test"))
 async def test_question(message: types.Message):
-    if message.from_user.id != ADMIN_ID:
+    if message.from_user.id != config.bot.admin_id:
         await message.answer("⛔ У вас нет доступа к этой команде.")
         return
 
@@ -119,7 +114,7 @@ async def choose_lang(message: types.Message):
 async def fetch_question_from_api():
     try:
         async with aiohttp.ClientSession() as session:
-            async with session.get(BASE_URL) as response:
+            async with session.get(config.api.base_url) as response:
                 if response.status == 200:
                     data = await response.json()
 
@@ -210,13 +205,18 @@ async def scheduled_daily_question():
         await send_question(user_id)
 
 
-scheduler = AsyncIOScheduler(timezone=pytz.timezone("Asia/Tashkent"))
-scheduler.add_job(scheduled_daily_question, "cron", hour=9, minute=0)
+scheduler = AsyncIOScheduler(timezone=pytz.timezone(config.scheduler.timezone))
+scheduler.add_job(
+    scheduled_daily_question,
+    "cron",
+    hour=config.scheduler.daily_question.hour,
+    minute=config.scheduler.daily_question.minute,
+)
 
 
 async def on_startup(bot: Bot) -> None:
     # Устанавливаем вебхук
-    await bot.set_webhook(f"{WEBHOOK_HOST}{WEBHOOK_PATH}", secret_token=WEBHOOK_SECRET)
+    await bot.set_webhook(config.webhook.url, secret_token=config.webhook.secret)
     scheduler.start()
     print("✅ Бот запущен и вебхук установлен")
 
@@ -236,13 +236,12 @@ def main():
     webhook_requests_handler = SimpleRequestHandler(
         dispatcher=dp,
         bot=bot,
-        secret_token=WEBHOOK_SECRET,
+        secret_token=config.webhook.secret,
     )
-    webhook_requests_handler.register(app, path=WEBHOOK_PATH)
+    webhook_requests_handler.register(app, path=config.webhook.path)
     setup_application(app, dp, bot=bot)
 
-
-    web.run_app(app, host="0.0.0.0", port=8080)
+    web.run_app(app, host=config.server.host, port=config.server.port)
 
 
 if __name__ == "__main__":

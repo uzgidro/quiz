@@ -1,0 +1,42 @@
+bot:
+  token: "0123456789:AAGsomeText123456789TextToken"
+  admin_id: "0123456789"
+
+webhook:
+  host: "https://example.com"
+  path: "/webhook"
+  secret: "0123456-6789qweda-asdvv45841"
+
+server:
+  host: "0.0.0.0"
+  port: 8080
+
+api:
+  base_url: "http://example.com"
+
+files:
+  results: "data/results.csv"
+  user_progress: "data/user_progress.json"
+
+scheduler:
+  timezone: "Asia/Tashkent"
+  daily_question:
+    hour: 9
+    minute: 0
+
+messages:
+  ru:
+    language_saved: "✅ Язык сохранён! Отправляю вам первый вопрос..."
+    correct_answer: "✅ Правильно!\nВикторина закончилась!"
+    wrong_answer: "❌ Неправильно.\nПравильный ответ: {correct}\nВикторина закончилась!"
+    no_question: "⚠️ Не удалось получить вопрос с сервера."
+    no_active_question: "Нет активного вопроса."
+    access_denied: "⛔ У вас нет доступа к этой команде."
+    test_started: "🚀 Тестовая отправка вопросов всем пользователям запущена..."
+    test_finished: "✅ Тестовая рассылка завершена."
+  uz:
+    language_saved: "✅ Til saqlandi! Sizga birinchi savol yuborilmoqda..."
+    correct_answer: "✅ To'g'ri!\nViktorina tugadi!"
+    wrong_answer: "❌ Noto'g'ri.\nTo'g'ri javob: {correct}\nViktorina tugadi!"
+    no_question: "⚠️ Serverdan savol olishning iloji bo'lmadi."
+    no_active_question: "Faol savol yo'q."

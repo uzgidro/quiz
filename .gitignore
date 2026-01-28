@@ -1,4 +1,23 @@
+# Environment
 .env
+config/.env
+config/config.yaml
+config/secret-*.yaml
+config/sealed-*.yaml
+
+# Virtual environment
 /.venv
+
+# IDE
 /.idea
+
+# Data files
 results.csv
+user_progress.json
+data/*.csv
+data/*.json
+!data/.gitkeep
+
+
+# Other
+/quiz

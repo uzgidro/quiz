@@ -3,4 +3,4 @@ aiohttp~=3.12.15
 python-dotenv~=1.2.1
 pytz~=2025.2
 APScheduler~=3.11.0
-dotenv~=0.9.9
+PyYAML~=6.0.2
